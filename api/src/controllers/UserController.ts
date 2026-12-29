@@ -8,6 +8,8 @@ import HttpStatusCode from '../responses/HttpStatusCode';
 import ServerErrorException from '../errors/ServerErrorException';
 import IdInvalidException from '../errors/IdInvalidException';
 import NoContentException from '../errors/NoContentException';
+import responseCreate from '../responses/ResponseCreate';
+import responseOk from '../responses/ResponseOk';
 
 class UserController extends Controller {
   constructor() {
@@ -24,7 +26,7 @@ class UserController extends Controller {
   private async list(req: Request, res: Response, next: NextFunction): Promise<Response> {
     try {
       const users = await User.find();
-      return res.send(users);
+      return res.send(responseOk(res, users));
     } catch (error) {
       return res.send(new ServerErrorException(error));
       // return res.send(new HttpException(HttpStatusCode.INTERNAL_SERVER_ERROR, 'Erro interno servidor'));
@@ -36,7 +38,7 @@ class UserController extends Controller {
       const { id } = req.params;
       if (ValidationService.validateId(id)) return res.status(HttpStatusCode.BAD_REQUEST).send(new IdInvalidException());
       const user = await User.findById(id);
-      return res.send(user);
+      return res.send(responseOk(res, user));
     } catch (error) {
       return res.send(new ServerErrorException(error));
     }
@@ -45,7 +47,7 @@ class UserController extends Controller {
     try {
       const user = await User.create(req.body);
 
-      return res.send(user);
+      return res.send(responseCreate(res, user));
     } catch (error) {
       return res.send(new ServerErrorException(error));
     }
@@ -59,7 +61,7 @@ class UserController extends Controller {
 
       const user = await User.findByIdAndUpdate(id, req.body, { new: true });
 
-      return res.send(user);
+      return res.send(responseOk(res, user));
     } catch (error) {
       return res.send(new ServerErrorException(error));
     }
@@ -74,9 +76,9 @@ class UserController extends Controller {
       const user = await User.findById(id);
       if (user) {
         user.deleteOne();
-        return res.send(user);
+        return res.send(responseOk(res, user));
       }
-      return res.status(new NoContentException()).send();
+      return res.status(HttpStatusCode.NO_CONTENT).send(new NoContentException()).send();
     } catch (error) {
       return res.send(new ServerErrorException(error));
     }
