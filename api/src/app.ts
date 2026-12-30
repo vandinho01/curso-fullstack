@@ -3,6 +3,8 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import Controller from './controllers/Controller';
+import notFoundErrorMiddleware from './middlewares/NotFoundErrorMiddleware';
+import RunTimeErrorMiddleware from './middlewares/RunTimeErrorMiddleware';
 
 dotenv.config();
 class App {
@@ -17,6 +19,8 @@ public constructor(controllers: Controller[]) {
 
   this.initExpressJson();
   this.initControllers(controllers);
+  this.initNotFoundErrorMiddleware();
+  this.initRunTimeErrorMiddleware();
 }
 
 private initMongoose(): void {
@@ -40,6 +44,14 @@ private initControllers(controllers: Controller[]): void {
   controllers.forEach((controller) => {
     this.app.use('/', controller.router);
   });
+}
+
+private initNotFoundErrorMiddleware() {
+  this.app.all('*', notFoundErrorMiddleware);
+}
+
+private initRunTimeErrorMiddleware() {
+  this.app.use(RunTimeErrorMiddleware);
 }
 
 public listen(port: number): void {

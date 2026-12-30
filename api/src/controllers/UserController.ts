@@ -26,9 +26,10 @@ class UserController extends Controller {
   private async list(req: Request, res: Response, next: NextFunction): Promise<Response> {
     try {
       const users = await User.find();
-      return res.send(responseOk(res, users));
+      if (users.length) return responseOK(res, users);
+      next(new NoContentException());
     } catch (error) {
-      return res.send(new ServerErrorException(error));
+      next(new ServerErrorException(error));
       // return res.send(new HttpException(HttpStatusCode.INTERNAL_SERVER_ERROR, 'Erro interno servidor'));
     }
   }
@@ -36,20 +37,21 @@ class UserController extends Controller {
   private async findById(req: Request, res: Response, next: NextFunction): Promise<Response> {
     try {
       const { id } = req.params;
-      if (ValidationService.validateId(id)) return res.status(HttpStatusCode.BAD_REQUEST).send(new IdInvalidException());
+      if (ValidationService.validateId(id, next)) return;
       const user = await User.findById(id);
-      return res.send(responseOk(res, user));
+      if (user) return responseOk(res, user);
+      next(new NoContentException());
     } catch (error) {
-      return res.send(new ServerErrorException(error));
+      next(new ServerErrorException(error));
     }
   }
   private async create(req: Request, res: Response, next: NextFunction): Promise<Response> {
     try {
       const user = await User.create(req.body);
 
-      return res.send(responseCreate(res, user));
+      return (responseCreate(res, user));
     } catch (error) {
-      return res.send(new ServerErrorException(error));
+      next(new ServerErrorException(error));
     }
   }
 
@@ -57,13 +59,14 @@ class UserController extends Controller {
     try {
       const { id } = req.params;
 
-      if (ValidationService.validateId(id)) return res.status(HttpStatusCode.BAD_REQUEST).send(new IdInvalidException());
+      if (ValidationService.validateId(id, next)) return;
 
       const user = await User.findByIdAndUpdate(id, req.body, { new: true });
+      if (user) return responseOk(res, user);
 
-      return res.send(responseOk(res, user));
+      next(new NoContentException());
     } catch (error) {
-      return res.send(new ServerErrorException(error));
+      next(new ServerErrorException(error));
     }
   }
 
@@ -71,16 +74,16 @@ class UserController extends Controller {
     try {
       const { id } = req.params;
 
-      if (ValidationService.validateId(id)) return res.status(HttpStatusCode.BAD_REQUEST).send(new IdInvalidException());
+      if (ValidationService.validateId(id, next)) return;
 
       const user = await User.findById(id);
       if (user) {
         user.deleteOne();
-        return res.send(responseOk(res, user));
+        return responseOK(res, user);
       }
-      return res.status(HttpStatusCode.NO_CONTENT).send(new NoContentException()).send();
+      next(new NoContentException());
     } catch (error) {
-      return res.send(new ServerErrorException(error));
+      next(new ServerErrorException(error));
     }
   }
 }
