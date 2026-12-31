@@ -10,6 +10,7 @@ import IdInvalidException from '../errors/IdInvalidException';
 import NoContentException from '../errors/NoContentException';
 import responseCreate from '../responses/ResponseCreate';
 import responseOk from '../responses/ResponseOk';
+import UserContainTaskException from '../errors/UserContainTaskException';
 
 class UserController extends Controller {
   constructor() {
@@ -75,6 +76,7 @@ class UserController extends Controller {
       const { id } = req.params;
 
       if (ValidationService.validateId(id, next)) return;
+      if (await UserService.validateExistAnyTask(id, next)) return;
 
       const user = await User.findById(id);
       if (user) {
